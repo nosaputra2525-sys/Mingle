@@ -1,0 +1,62 @@
+/* Gaya halaman publik/customer (batch 4) dan penyesuaian HP.
+   File terpisah agar tidak menimpa penyesuaian desain di mingle.css. */
+
+@layer base {
+    /* Layar HP berponi: jangan tertutup area sistem. */
+    body {
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+@layer components {
+    /* Jari lebih besar dari kursor: target sentuh minimal ~44px. */
+    @media (pointer: coarse) {
+        .btn { height: 2.75rem; }
+        .field { height: 2.9rem; }
+    }
+
+    /* Sampul jasa tanpa gambar: warna dari kategori lewat data-tone (tanpa style inline, aman untuk CSP). */
+    .cover {
+        --tone: #7c3aed;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--tone) 14%, var(--solid));
+        color: var(--tone);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+    }
+    .cover[data-tone='2'] { --tone: #2563eb; }
+    .cover[data-tone='3'] { --tone: #0d9488; }
+    .cover[data-tone='4'] { --tone: #d97706; }
+    .cover[data-tone='5'] { --tone: #16a34a; }
+    .cover[data-tone='6'] { --tone: #e11d48; }
+    .cover[data-tone='7'] { --tone: #0891b2; }
+    .cover[data-tone='8'] { --tone: #64748b; }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+    .chip:hover,
+    .chip[aria-current='true'] { border-color: var(--brand-ink); color: var(--brand-ink); }
+
+    .card-link { transition: transform 0.15s, border-color 0.15s; }
+    .card-link:hover { transform: translateY(-2px); border-color: var(--brand-ink); }
+
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .stepper > div { font-size: 0.75rem; color: var(--muted); }
+    .stepper > div::before { content: ''; display: block; height: 6px; border-radius: 99px; background: var(--line); margin-bottom: 0.4rem; }
+    .stepper > div[data-done] { color: var(--ink); font-weight: 600; }
+    .stepper > div[data-done]::before { background: var(--brand); }
+}
+
+/* Header berbentuk pil: menu dropdown HP tidak boleh terpotong oleh overflow:hidden milik .glass. */
+.site-header { overflow: visible !important; }

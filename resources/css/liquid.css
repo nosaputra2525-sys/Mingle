@@ -1,0 +1,229 @@
+/* Lapisan interaksi "liquid glass" (batch 7). Bersifat TAMBAHAN: tidak mengubah token atau kelas di mingle.css.
+   Semua efek: (1) mati bila prefers-reduced-motion, (2) pointer-only bila perangkat sentuh, (3) tanpa style inline
+   (nilai dinamis diset lewat CSSOM, aman untuk CSP), (4) tanpa JS tetap tampil normal. */
+
+/* Transisi antarhalaman hanya aktif jika pengguna tidak meminta pengurangan gerak. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+    .site-header { view-transition-name: site-header; }
+}
+
+/* Definisi filter SVG: disembunyikan, hanya dirujuk lewat url(#...). */
+.liquid-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+@layer components {
+    /* ---------- Permukaan: kilau spekuler mengikuti pointer ---------- */
+    .btn, .card-link, .glass { --mx: 50%; --my: -30%; }
+
+    .btn {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        translate: var(--tx, 0) var(--ty, 0);
+        transition: translate 0.3s cubic-bezier(0.3, 1.5, 0.4, 1), scale 0.22s cubic-bezier(0.3, 1.6, 0.4, 1),
+            background-color 0.15s, border-color 0.15s, box-shadow 0.3s;
+    }
+    .btn:active { scale: 0.955; }
+    .btn::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(110px circle at var(--mx) var(--my), rgb(255 255 255 / 0.42), transparent 62%);
+        opacity: 0;
+        transition: opacity 0.25s;
+        pointer-events: none;
+        z-index: -1;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
+        translate: -130% 0;
+        transition: translate 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+        pointer-events: none;
+        z-index: -1;
+    }
+    .btn:hover::before { translate: 130% 0; }
+    .btn-primary {
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 24px -12px var(--brand);
+    }
+    .btn-primary:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 14px 30px -10px var(--brand); }
+
+    .ripple {
+        position: absolute;
+        left: var(--rx);
+        top: var(--ry);
+        width: var(--rs);
+        height: var(--rs);
+        translate: -50% -50%;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 60%, transparent 70%);
+        scale: 0;
+        animation: ripple 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+        pointer-events: none;
+        z-index: -1;
+    }
+    @keyframes ripple { to { scale: 1; opacity: 0; } }
+
+    /* Tombol sedang memproses: cegah klik ganda dan beri umpan balik. */
+    .btn.is-loading { pointer-events: none; opacity: 0.85; }
+    .btn-spinner {
+        width: 1em;
+        height: 1em;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { rotate: 360deg; } }
+
+    /* ---------- Kartu: miring 3D halus + kilau ---------- */
+    .card-link {
+        position: relative;
+        transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+        transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), border-color 0.2s, box-shadow 0.3s;
+        will-change: transform;
+    }
+    .card-link:hover {
+        --lift: -5px;
+        transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+        box-shadow: 0 28px 50px -26px rgb(70 30 150 / 0.55);
+    }
+    .card-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(360px circle at var(--mx) var(--my), rgb(255 255 255 / 0.3), transparent 56%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+        z-index: 1;
+    }
+    .card-link:hover::before { opacity: 1; }
+
+    /* ---------- Header: kaca bersih & responsif ---------- */
+    .site-header {
+        transition: box-shadow 0.35s, padding 0.3s, background-color 0.3s;
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+    }
+    .site-header.is-scrolled {
+        box-shadow: 0 16px 32px -20px rgb(70 30 150 / 0.35), inset 0 1px 0 var(--glass-edge);
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .site-header {
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+        }
+        .site-header.is-scrolled {
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+        }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+        .site-header, .site-header.is-scrolled { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    }
+
+    /* ---------- Navigasi: penanda cair yang berpindah ---------- */
+    [data-liquid-nav] { position: relative; }
+    [data-liquid-nav] > .chip { position: relative; z-index: 1; background: transparent; border-color: transparent; transition: color 0.25s; }
+    [data-liquid-nav] > .chip:hover,
+    [data-liquid-nav] > .chip[aria-current='true'] { border-color: transparent; }
+    .liquid-pill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--pw, 0);
+        height: var(--ph, 0);
+        translate: var(--px, 0) var(--py, 0);
+        border-radius: 999px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--brand-soft) 88%, #fff), var(--brand-soft));
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 8px 20px -10px var(--brand);
+        transition: translate 0.5s cubic-bezier(0.3, 1.45, 0.4, 1), width 0.5s cubic-bezier(0.3, 1.45, 0.4, 1), height 0.3s;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .liquid-pill[data-ready='false'] { transition: none; }
+
+    /* ---------- Isian: cincin cahaya saat fokus ---------- */
+    .field { transition: box-shadow 0.25s, border-color 0.2s; }
+    .field:focus {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 20%, transparent), 0 12px 30px -14px var(--brand);
+    }
+    .pw-wrap { position: relative; }
+    .pw-wrap > .field { padding-right: 4.6rem; }
+    .pw-toggle {
+        position: absolute;
+        right: 0.45rem;
+        top: 50%;
+        translate: 0 -50%;
+        border: 0;
+        border-radius: 999px;
+        padding: 0.3rem 0.7rem;
+        background: var(--brand-soft);
+        color: var(--brand-ink);
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    /* ---------- Muncul saat digulir (hanya elemen di bawah layar yang disembunyikan JS) ---------- */
+    [data-reveal].is-pending {
+        opacity: 0;
+        translate: 0 26px;
+        scale: 0.985;
+        filter: blur(8px);
+    }
+    [data-reveal] {
+        transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+            scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s;
+        transition-delay: calc(var(--i, 0) * 70ms);
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 5rem);
+        right: max(1rem, env(safe-area-inset-right, 0px));
+        z-index: 60;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        max-width: min(26rem, calc(100vw - 2rem));
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        backdrop-filter: blur(14px) saturate(1.4);
+        box-shadow: 0 20px 40px -20px rgb(40 20 90 / 0.5);
+        animation: toast-in 0.6s cubic-bezier(0.2, 1.3, 0.3, 1) both;
+    }
+    .toast.is-leaving { animation: toast-out 0.4s cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
+    .toast [data-toast-close] { display: none; border: 0; background: transparent; color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+    html.js .toast [data-toast-close] { display: inline; }
+    @keyframes toast-in { from { opacity: 0; translate: 40px -8px; scale: 0.92; filter: blur(6px); } }
+    @keyframes toast-out { to { opacity: 0; translate: 40px 0; scale: 0.94; filter: blur(6px); } }
+
+    /* ---------- Stepper pesanan: isian mengalir ---------- */
+    .stepper > div[data-done]::before { transform-origin: left; animation: bar-fill 0.9s cubic-bezier(0.3, 1.2, 0.4, 1) both; }
+    .stepper > div:nth-child(2)::before { animation-delay: 0.12s; }
+    .stepper > div:nth-child(3)::before { animation-delay: 0.24s; }
+    .stepper > div:nth-child(4)::before { animation-delay: 0.36s; }
+    @keyframes bar-fill { from { scale: 0 1; } }
+
+    /* ---------- Hormati preferensi gerak ---------- */
+    @media (prefers-reduced-motion: reduce) {
+        .btn, .btn::before, .btn::after, .card-link, .card-link::before, .field, .liquid-pill, .toast, .site-header,
+        [data-reveal], .stepper > div::before {
+            transition: none !important;
+            animation: none !important;
+        }
+        .ripple, .btn::before, .btn::after, .card-link::before { display: none; }
+        .btn-spinner { animation: none; border-right-color: currentColor; }
+        [data-reveal].is-pending { opacity: 1; translate: none; scale: none; filter: none; }
+    }
+}

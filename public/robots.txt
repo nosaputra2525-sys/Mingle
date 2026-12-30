@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /merchandise/*/pesan/
+Disallow: /jasa/*/pesan/
