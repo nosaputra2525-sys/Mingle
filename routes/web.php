@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Customer\AccountController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\NoIndex;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Support\Facades\Route;
 
@@ -72,6 +74,12 @@ Route::middleware(SecurityHeaders::class)->group(function () {
     });
 
     /* ---- Area per role. Pemeriksaan role dilakukan di server (EnsureRole). ---- */
+    Route::middleware(['auth', EnsureRole::class.':customer,provider,admin,superadmin', NoIndex::class])->group(function () {
+        Route::get('/pengaturan-akun', [AccountSettingsController::class, 'edit'])->name('account.settings');
+        Route::put('/pengaturan-akun/profil', [AccountSettingsController::class, 'updateProfile'])->middleware('throttle:20,1')->name('account.settings.profile');
+        Route::put('/pengaturan-akun/password', [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:10,1')->name('account.settings.password');
+    });
+
     Route::middleware(['auth', EnsureRole::class.':customer', 'verified'])->group(function () {
         Route::get('/akun', [AccountController::class, 'index'])->name('customer.home');
     });

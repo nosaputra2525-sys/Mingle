@@ -74,9 +74,13 @@ class SystemService
 
         $add('Password demo', env('SEED_DEMO_PASSWORD') ? ($prod ? 'bad' : 'warn') : 'ok', env('SEED_DEMO_PASSWORD') ? 'SEED_DEMO_PASSWORD terisi (hapus di produksi)' : 'Tidak diatur');
 
-        $last = SiteSetting::get('system.last_backup_at');
-        $age = $last ? \Illuminate\Support\Carbon::parse($last)->diffInHours(now()) : null;
-        $add('Backup terakhir', $last === null ? ($prod ? 'bad' : 'warn') : ($age <= 48 ? 'ok' : 'warn'), $last === null ? 'Belum pernah (php artisan mingle:backup)' : \Illuminate\Support\Carbon::parse($last)->translatedFormat('j M Y, H.i').' ('.(int) $age.' jam lalu)');
+        try {
+            $last = SiteSetting::get('system.last_backup_at');
+            $age = $last ? \Illuminate\Support\Carbon::parse($last)->diffInHours(now()) : null;
+            $add('Backup terakhir', $last === null ? ($prod ? 'bad' : 'warn') : ($age <= 48 ? 'ok' : 'warn'), $last === null ? 'Belum pernah (php artisan mingle:backup)' : \Illuminate\Support\Carbon::parse($last)->translatedFormat('j M Y, H.i').' ('.(int) $age.' jam lalu)');
+        } catch (\Throwable) {
+            $add('Backup terakhir', 'bad', 'Tidak dapat memeriksa (database tidak terhubung)');
+        }
 
         return $checks;
     }

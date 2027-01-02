@@ -9,6 +9,7 @@
         ['provider.earnings', 'Pendapatan', 'provider.earnings', 0],
         ['provider.portfolio', 'Portofolio', 'provider.portfolio*', 0],
         ['provider.profile', 'Profil', 'provider.profile*', 0],
+        ['account.settings', 'Akun & Password', 'account.settings*', 0],
     ];
 @endphp
 <!DOCTYPE html>

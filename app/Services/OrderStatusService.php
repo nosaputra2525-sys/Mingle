@@ -69,7 +69,7 @@ class OrderStatusService
     private function authorize(Order $order, OrderStatus $to, User $actor): void
     {
         $ok = match ($actor->role) {
-            Role::Admin, Role::Superadmin => true,
+            Role::Admin => true,
             Role::Provider => $order->provider_id === $actor->providerProfile?->id && in_array($to->value, self::PROVIDER_MAY, true),
             default => false,
         };

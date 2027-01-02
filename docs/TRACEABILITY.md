@@ -1,7 +1,7 @@
 # Traceability Matrix MINGLE
 
 Dibuat otomatis oleh `python3 scripts/build-traceability.py`. Skrip **gagal** bila ada test yang dirujuk tetapi tidak ada, sehingga dokumen ini tidak bisa berisi klaim kosong.
-Jumlah test otomatis saat dokumen dibuat: **195** (jalankan `php artisan test` untuk hasil terbaru).
+Jumlah test otomatis saat dokumen dibuat: **207** (jalankan `php artisan test` untuk hasil terbaru).
 
 Catatan SRS: FR-36 sampai FR-38 muncul dua kali (bagian 3.3 dan 3.6), dan matriks awal (bagian 25) memetakan "Validasi Provider" ke FR-20 padahal teksnya FR-19. Dokumen ini memakai penomoran yang benar; usulan perbaikan ada di `docs/SRS-REVISI.md`.
 

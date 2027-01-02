@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\Role;
 use App\Enums\ServiceStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\AuditLog;
@@ -241,7 +242,7 @@ class ServiceModerationService
 
     private function ensureStaff(User $user): void
     {
-        if (! $user->is_active || ! $user->isStaff()) {
+        if (! $user->is_active || $user->role !== Role::Admin) {
             throw new AuthorizationException('Hanya Admin yang boleh memoderasi jasa.');
         }
     }

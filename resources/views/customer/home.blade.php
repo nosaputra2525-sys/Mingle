@@ -4,8 +4,9 @@
             <h1 class="text-3xl font-extrabold tracking-tight">Halo, {{ auth()->user()->name }}!</h1>
             <p class="mt-1 text-muted">Semua pesananmu yang terhubung ke akun ini.</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             <x-button :href="route('catalog')">Jelajahi Katalog</x-button>
+            <x-button :href="route('account.settings')" variant="ghost">Pengaturan Akun</x-button>
             <form method="POST" action="{{ route('logout') }}">@csrf<x-button type="submit" variant="ghost">Keluar</x-button></form>
         </div>
     </div>

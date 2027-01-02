@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\DevCommands;
@@ -29,13 +28,6 @@ class AppServiceProvider extends ServiceProvider
 
         // MVP berbahasa Indonesia.
         app()->setLocale('id');
-
-        // Redirect tamu ke halaman login sesuai area.
-        Authenticate::redirectUsing(fn (Request $request) => route(match (true) {
-            $request->is('admin', 'admin/*', 'sistem', 'sistem/*', 'audit-log') => 'admin.login',
-            $request->is('provider', 'provider/*') => 'provider.login',
-            default => 'login',
-        }));
 
         // Redirect user yang sudah login ke beranda sesuai role.
         RedirectIfAuthenticated::redirectUsing(

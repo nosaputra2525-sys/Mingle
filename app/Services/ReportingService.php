@@ -65,8 +65,8 @@ class ReportingService
     /** @return Collection<int, array{category:string, orders:int, gross:int, commission:int}> */
     public function byCategory(?CarbonInterface $since = null): Collection
     {
-        return $this->commissions($since)->with('order.service.category')->get()
-            ->groupBy(fn ($c) => $c->order->service->category->name ?? 'Tanpa kategori')
+        return $this->commissions($since)->with(['order.service' => fn ($q) => $q->withTrashed()->with('category')])->get()
+            ->groupBy(fn ($c) => $c->order?->service?->category?->name ?? 'Tanpa kategori')
             ->map(fn ($rows, $name) => ['category' => $name, 'orders' => $rows->count(), 'gross' => $rows->sum(fn ($c) => $c->commission_amount + $c->provider_net_amount), 'commission' => $rows->sum('commission_amount')])
             ->sortByDesc('gross')->values();
     }
@@ -91,9 +91,9 @@ class ReportingService
 
     public function rows(?CarbonInterface $since = null): iterable
     {
-        return $this->commissions($since)->with('order.provider')->orderBy('recorded_at')->cursor()->map(fn ($c) => [
-            $c->order->order_code, $c->order->service_title, $c->order->provider->display_name, $c->recorded_at->format('Y-m-d H:i'),
-            $c->order->price, $c->commission_amount, $c->provider_net_amount,
+        return $this->commissions($since)->with(['order.provider' => fn ($q) => $q->withTrashed()])->orderBy('id')->lazyById(200)->map(fn ($c) => [
+            $c->order?->order_code ?? '-', $c->order?->service_title ?? '-', $c->order?->provider?->display_name ?? 'Provider terhapus', $c->recorded_at->format('Y-m-d H:i'),
+            $c->order?->price ?? 0, $c->commission_amount, $c->provider_net_amount,
         ]);
     }
 }

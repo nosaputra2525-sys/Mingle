@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ReportStatus;
+use App\Enums\Role;
 use App\Exceptions\BusinessRuleException;
 use App\Models\AuditLog;
 use App\Models\Service;
@@ -51,7 +52,7 @@ class ServiceReportService
     /** Admin menangani laporan; bila terbukti melanggar, jasa dapat langsung dinonaktifkan. */
     public function handle(ServiceReport $report, User $admin, ReportStatus $to, string $note, bool $deactivateService = false): ServiceReport
     {
-        if (! $admin->is_active || ! $admin->isStaff()) {
+        if (! $admin->is_active || $admin->role !== Role::Admin) {
             throw new AuthorizationException('Hanya Admin yang boleh menangani laporan.');
         }
 

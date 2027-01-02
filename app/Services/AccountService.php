@@ -8,10 +8,59 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /** Aktivasi akun dan perubahan role dengan pengaman "jangan sampai kehilangan satu-satunya admin" (FR-20, FR-29). */
 class AccountService
 {
+    /**
+     * Perbarui profil dasar akun sendiri (nama & nomor kontak).
+     * Email, role, dan status aktif tidak dapat diubah melalui alur ini.
+     *
+     * @param  array{name: string, phone?: string|null}  $data
+     */
+    public function updateOwnProfile(User $user, array $data): User
+    {
+        $this->ensureActiveAccount($user);
+
+        return DB::transaction(function () use ($user, $data): User {
+            $user->fill([
+                'name' => trim($data['name']),
+                'phone' => isset($data['phone']) && trim((string) $data['phone']) !== ''
+                    ? trim((string) $data['phone'])
+                    : null,
+            ])->save();
+
+            AuditLog::record('Ubah profil akun', 'user', $user->id, 'Pengguna memperbarui nama/kontak akun sendiri', $user->name, $user->id);
+
+            return $user;
+        });
+    }
+
+    /**
+     * Ubah password akun sendiri saat login dan rotasi remember_token.
+     */
+    public function changeOwnPassword(User $user, string $newPassword): User
+    {
+        $this->ensureActiveAccount($user);
+
+        return DB::transaction(function () use ($user, $newPassword): User {
+            $user->forceFill(['remember_token' => Str::random(60)]);
+            $user->password = $newPassword;
+            $user->save();
+
+            AuditLog::record('Ganti password', 'user', $user->id, 'Pengguna mengubah password sendiri', $user->name, $user->id);
+
+            return $user;
+        });
+    }
+
+    private function ensureActiveAccount(User $user): void
+    {
+        if (! $user->is_active || ($user->role === Role::Provider && ! $user->providerProfile?->isApproved())) {
+            throw new AuthorizationException('Akun belum aktif atau sedang dinonaktifkan.');
+        }
+    }
     public function setActive(User $target, bool $active, User $actor): User
     {
         $this->ensureStaff($actor);

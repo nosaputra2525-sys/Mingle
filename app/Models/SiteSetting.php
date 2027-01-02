@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class SiteSetting extends Model
 {
+    private const CACHE_KEY = 'mingle.site_settings';
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;
@@ -14,12 +17,17 @@ class SiteSetting extends Model
 
     protected $fillable = ['key', 'value'];
 
-    /** Semua pengaturan dalam satu query per request (dipakai layout publik). */
+    /** Semua pengaturan dalam satu cache per-aplikasi + per-request (dipakai layout publik). */
     public static function cached(): array
     {
-        return app()->bound('site.settings')
-            ? app('site.settings')
-            : tap(static::query()->pluck('value', 'key')->all(), fn ($all) => app()->instance('site.settings', $all));
+        if (app()->bound('site.settings')) {
+            return app('site.settings');
+        }
+
+        $all = Cache::rememberForever(self::CACHE_KEY, fn () => static::query()->pluck('value', 'key')->all());
+        app()->instance('site.settings', $all);
+
+        return $all;
     }
 
     /** Hanya konfigurasi non-rahasia (SRS 6.14). Jangan simpan secret di sini. */
@@ -32,5 +40,6 @@ class SiteSetting extends Model
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         app()->forgetInstance('site.settings');
+        Cache::forget(self::CACHE_KEY);
     }
 }

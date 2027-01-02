@@ -21,15 +21,19 @@ class ComplaintService
         if (mb_strlen($description) < 10) {
             throw new BusinessRuleException('Jelaskan komplainmu minimal 10 karakter.');
         }
-        if ($order->complaints()->whereIn('status', [ComplaintStatus::Baru->value, ComplaintStatus::Diproses->value])->exists()) {
-            throw new BusinessRuleException('Komplain untuk pesanan ini masih ditangani Admin.');
-        }
+        return DB::transaction(function () use ($order, $description) {
+            $locked = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
 
-        $complaint = new Complaint(['description' => mb_substr($description, 0, 1000)]);
-        $complaint->forceFill(['order_id' => $order->id, 'status' => ComplaintStatus::Baru])->save();
-        AuditLog::record('Buat komplain', 'complaint', $complaint->id, "Pesanan {$order->order_code}", 'Customer', $order->user_id);
+            if ($locked->complaints()->whereIn('status', [ComplaintStatus::Baru->value, ComplaintStatus::Diproses->value])->exists()) {
+                throw new BusinessRuleException('Komplain untuk pesanan ini masih ditangani Admin.');
+            }
 
-        return $complaint;
+            $complaint = new Complaint(['description' => mb_substr($description, 0, 1000)]);
+            $complaint->forceFill(['order_id' => $locked->id, 'status' => ComplaintStatus::Baru])->save();
+            AuditLog::record('Buat komplain', 'complaint', $complaint->id, "Pesanan {$locked->order_code}", 'Customer', $locked->user_id);
+
+            return $complaint;
+        });
     }
 
     public function handle(Complaint $complaint, User $admin, ComplaintStatus $to, string $note): Complaint

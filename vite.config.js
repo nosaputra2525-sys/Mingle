@@ -40,11 +40,11 @@ function getLanIpv4() {
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
     const devServerHost = process.env.VITE_DEV_SERVER_HOST
-        ?? process.env.VITE_HMR_HOST
-        ?? env.VITE_DEV_SERVER_HOST
-        ?? getLanIpv4()
-        ?? env.VITE_HMR_HOST
-        ?? '127.0.0.1';
+        || env.VITE_DEV_SERVER_HOST
+        || getLanIpv4()
+        || process.env.VITE_HMR_HOST
+        || env.VITE_HMR_HOST
+        || '127.0.0.1';
     const devServerPort = Number(process.env.VITE_PORT ?? env.VITE_PORT ?? 5173);
     const appPort = Number(process.env.SERVER_PORT ?? env.SERVER_PORT ?? 8000);
     const devServerOrigin = `http://${devServerHost}:${devServerPort}`;

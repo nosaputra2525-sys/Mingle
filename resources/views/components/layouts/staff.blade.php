@@ -8,6 +8,7 @@
             ['system.users', 'Pengguna & Role', 'system.users', 0],
             ['system.config', 'Konfigurasi', 'system.config', 0],
             ['audit', 'Audit Log', 'audit', 0],
+            ['account.settings', 'Akun Saya', 'account.settings*', 0],
         ];
     } else {
         $n = [
@@ -31,6 +32,7 @@
             ['admin.landing', 'Landing Page', 'admin.landing*', 0],
             ['admin.users', 'Akun', 'admin.users*', 0],
             ['audit', 'Audit Log', 'audit', 0],
+            ['account.settings', 'Akun Saya', 'account.settings*', 0],
         ];
     }
 @endphp

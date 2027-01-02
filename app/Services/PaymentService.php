@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\Role;
 use App\Exceptions\BusinessRuleException;
 use App\Models\AuditLog;
 use App\Models\Commission;
@@ -108,6 +109,9 @@ class PaymentService
             $o = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
             $p = $o->payment()->lockForUpdate()->firstOrFail();
 
+            if ($o->status->isFinal()) {
+                throw new BusinessRuleException('Pesanan ini sudah selesai, ditolak, atau dibatalkan.');
+            }
             if ($p->status === PaymentStatus::Paid) {
                 throw new BusinessRuleException('Pembayaran yang sudah lunas tidak bisa ditandai gagal.');
             }
@@ -122,7 +126,7 @@ class PaymentService
 
     private function ensureStaff(User $user): void
     {
-        if (! $user->is_active || ! $user->isStaff()) {
+        if (! $user->is_active || $user->role !== Role::Admin) {
             throw new AuthorizationException('Hanya Admin yang boleh mengelola pembayaran.');
         }
     }
